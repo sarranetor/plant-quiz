@@ -1,10 +1,10 @@
 // Bump CACHE on every deploy, otherwise iOS keeps serving the old files.
-const CACHE = "plant-quiz-v1";
+const CACHE = "plant-quiz-v2";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js", "./db.js", "./samples.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  ...Array.from({ length: 10 }, (_, i) => `./images/sample-${String(i + 1).padStart(2, "0")}.svg`)
+  ...Array.from({ length: 10 }, (_, i) => `./images/sample-${String(i + 1).padStart(2, "0")}.jpg`)
 ];
 
 self.addEventListener("install", (e) => {

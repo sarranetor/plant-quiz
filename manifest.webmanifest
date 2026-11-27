@@ -1,6 +1,7 @@
 {
-  "name": "Plant Quiz",
-  "short_name": "Plant Quiz",
+  "name": "Quiz delle piante",
+  "short_name": "Quiz piante",
+  "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -13,7 +13,7 @@ const shuffle = (arr) => {
   }
   return a;
 };
-const fmtDate = (ts) => new Date(ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+const fmtDate = (ts) => new Date(ts).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" });
 
 /* ---------- Quiz ---------- */
 let quiz = null; // { startedAt, index, answers: [], options: [] }
@@ -21,11 +21,11 @@ let quiz = null; // { startedAt, index, answers: [], options: [] }
 function renderQuizStart() {
   quiz = null;
   view.innerHTML = `
-    <h1>Plant Quiz</h1>
+    <h1>Quiz delle piante</h1>
     <div class="card">
-      <p>${SAMPLES.length} samples are on the board. For each sample, pick the plant you see.</p>
+      <p>Sulla tavola ci sono ${SAMPLES.length} campioni. Per ognuno, scegli la pianta che vedi.</p>
     </div>
-    <button class="btn primary" id="start">Start form</button>`;
+    <button class="btn primary" id="start">Inizia il test</button>`;
   document.getElementById("start").onclick = () => {
     quiz = { startedAt: Date.now(), index: 0, answers: [] };
     renderQuestion();
@@ -37,9 +37,9 @@ function renderQuestion() {
   const options = shuffle(s.options);
   const pct = (quiz.index / SAMPLES.length) * 100;
   view.innerHTML = `
-    <div class="muted">Sample ${quiz.index + 1} of ${SAMPLES.length}</div>
+    <div class="muted">Campione ${quiz.index + 1} di ${SAMPLES.length}</div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <img class="sample-img" src="${esc(s.image)}" alt="Sample ${s.id}">
+    <img class="sample-img" src="${esc(s.image)}" alt="Campione ${s.id}">
     <div id="opts">${options.map((o) => `<button class="btn" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   view.querySelectorAll("#opts .btn").forEach((b) => {
     b.onclick = () => {
@@ -55,20 +55,20 @@ function renderQuestion() {
 function renderQuizDone() {
   const score = quiz.answers.filter((a) => a.correct).length;
   view.innerHTML = `
-    <h1 class="center">Done</h1>
+    <h1 class="center">Fatto</h1>
     <div class="card center">
-      <div class="muted">Score</div>
+      <div class="muted">Punteggio</div>
       <div style="font-size:64px;font-weight:700">${score} / ${SAMPLES.length}</div>
     </div>
-    <button class="btn primary" id="save">Save result</button>
-    <button class="btn danger" id="discard">Discard</button>`;
+    <button class="btn primary" id="save">Salva risultato</button>
+    <button class="btn danger" id="discard">Scarta</button>`;
   document.getElementById("save").onclick = async () => {
     const test = { id: crypto.randomUUID(), startedAt: quiz.startedAt, finishedAt: Date.now(), answers: quiz.answers, score };
     await saveTest(test);
     view.innerHTML = `
-      <h1 class="center">Saved</h1>
-      <p class="center muted">Thank you.</p>
-      <button class="btn primary" id="again">New form</button>`;
+      <h1 class="center">Salvato</h1>
+      <p class="center muted">Grazie.</p>
+      <button class="btn primary" id="again">Nuovo test</button>`;
     document.getElementById("again").onclick = renderQuizStart;
   };
   document.getElementById("discard").onclick = renderQuizStart;
@@ -78,7 +78,7 @@ function renderQuizDone() {
 async function renderStats() {
   const tests = await listTests();
   if (!tests.length) {
-    view.innerHTML = `<h1>Stats</h1><div class="card muted">No saved tests yet.</div>`;
+    view.innerHTML = `<h1>Statistiche</h1><div class="card muted">Nessun test salvato.</div>`;
     return;
   }
   const scores = tests.map((t) => t.score);
@@ -109,17 +109,17 @@ async function renderStats() {
   const cols = dist.map((n, i) => `<div class="col"><em>${n || ""}</em><div style="height:${(n / max) * 100}%"></div><small>${i}</small></div>`).join("");
 
   view.innerHTML = `
-    <h1>Stats</h1>
+    <h1>Statistiche</h1>
     <div class="tiles">
-      <div class="tile"><b>${tests.length}</b><span>tests</span></div>
-      <div class="tile"><b>${avg.toFixed(1)}</b><span>average score</span></div>
-      <div class="tile"><b>${Math.max(...scores)}</b><span>best</span></div>
-      <div class="tile"><b>${Math.min(...scores)}</b><span>worst</span></div>
+      <div class="tile"><b>${tests.length}</b><span>test</span></div>
+      <div class="tile"><b>${avg.toFixed(1).replace(".", ",")}</b><span>punteggio medio</span></div>
+      <div class="tile"><b>${Math.max(...scores)}</b><span>migliore</span></div>
+      <div class="tile"><b>${Math.min(...scores)}</b><span>peggiore</span></div>
     </div>
-    <h2>Correct vs wrong per sample</h2>
-    <div class="legend"><span><i style="background:var(--good)"></i>Correct</span><span><i style="background:var(--bad)"></i>Wrong</span></div>
+    <h2>Giuste e sbagliate per campione</h2>
+    <div class="legend"><span><i style="background:var(--good)"></i>Giuste</span><span><i style="background:var(--bad)"></i>Sbagliate</span></div>
     <div class="card">${bars}</div>
-    <h2>Tests by score</h2>
+    <h2>Test per punteggio</h2>
     <div class="card"><div class="cols">${cols}</div></div>`;
 }
 
@@ -127,29 +127,29 @@ async function renderStats() {
 async function renderDev() {
   const tests = await listTests();
   view.innerHTML = `
-    <h1>Dev</h1>
+    <h1>Sviluppatore</h1>
     <div class="card">
-      <button class="btn" id="export">Export JSON backup</button>
-      <button class="btn danger" id="clear" ${tests.length ? "" : "disabled"}>Delete all tests</button>
+      <button class="btn" id="export">Esporta backup JSON</button>
+      <button class="btn danger" id="clear" ${tests.length ? "" : "disabled"}>Elimina tutti i test</button>
     </div>
-    <h2>Saved tests (${tests.length})</h2>
+    <h2>Test salvati (${tests.length})</h2>
     <div class="card">
       ${tests.length ? tests.map((t) => `
         <div class="row">
           <div><b>${t.score} / ${SAMPLES.length}</b><div class="muted">${esc(fmtDate(t.finishedAt))}</div></div>
-          <button class="btn small danger" data-id="${esc(t.id)}">Delete</button>
-        </div>`).join("") : `<span class="muted">Nothing saved.</span>`}
+          <button class="btn small danger" data-id="${esc(t.id)}">Elimina</button>
+        </div>`).join("") : `<span class="muted">Niente di salvato.</span>`}
     </div>`;
 
   view.querySelectorAll("button[data-id]").forEach((b) => {
     b.onclick = async () => {
-      if (!confirm("Delete this test?")) return;
+      if (!confirm("Eliminare questo test?")) return;
       await deleteTest(b.dataset.id);
       renderDev();
     };
   });
   document.getElementById("clear").onclick = async () => {
-    if (!confirm(`Delete all ${tests.length} tests? This cannot be undone.`)) return;
+    if (!confirm(`Eliminare tutti i ${tests.length} test? Non si può annullare.`)) return;
     await clearAll();
     renderDev();
   };
