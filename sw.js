@@ -1,5 +1,5 @@
 // Bump CACHE on every deploy, otherwise iOS keeps serving the old files.
-const CACHE = "plant-quiz-v2";
+const CACHE = "plant-quiz-v3";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js", "./db.js", "./samples.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",

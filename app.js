@@ -37,10 +37,12 @@ function renderQuestion() {
   const options = shuffle(s.options);
   const pct = (quiz.index / SAMPLES.length) * 100;
   view.innerHTML = `
-    <div class="muted">Campione ${quiz.index + 1} di ${SAMPLES.length}</div>
+    <div class="quiz-head"><span class="muted">Campione</span><span class="count">${quiz.index + 1} / ${SAMPLES.length}</span></div>
     <div class="progress"><div style="width:${pct}%"></div></div>
-    <img class="sample-img" src="${esc(s.image)}" alt="Campione ${s.id}">
-    <div id="opts">${options.map((o) => `<button class="btn" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+    <div class="quiz-grid">
+      <img class="sample-img" src="${esc(s.image)}" alt="Campione ${s.id}">
+      <div id="opts">${options.map((o, i) => `<button class="btn" data-o="${esc(o)}"><span class="letter">${"ABCD"[i] ?? i + 1}</span>${esc(o)}</button>`).join("")}</div>
+    </div>`;
   view.querySelectorAll("#opts .btn").forEach((b) => {
     b.onclick = () => {
       const chosen = b.dataset.o;
@@ -175,6 +177,7 @@ const routes = {
 };
 
 function go(tab) {
+  document.body.classList.toggle("quiz-mode", tab === "quiz");
   tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   routes[tab]();
 }
